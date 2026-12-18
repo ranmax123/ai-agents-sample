@@ -1,0 +1,9 @@
+# Floors are the versions this was built and tested with (2026-12-18).
+# temporalio 1.38 is needed for ListWorkers, worker heartbeats and WorkflowIDConflictPolicy.
+temporalio>=1.38.0
+fastapi>=0.168
+uvicorn>=0.58
+psutil>=7.2
+truststore>=0.10
+pytest>=9.2
+pytest-asyncio>=1.5
