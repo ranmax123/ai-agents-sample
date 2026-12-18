@@ -1,0 +1,5 @@
+# Temporal SDK with the OpenAI Agents SDK integration (temporalio.contrib.openai_agents)
+temporalio[openai-agents]>=1.18.0
+openai-agents>=0.3.0
+pydantic>=2.0
+python-dotenv>=1.0

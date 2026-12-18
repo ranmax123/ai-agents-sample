@@ -15,15 +15,52 @@ The flow is:
 
 ## Running the Example
 
-First, start the worker:
+### Prerequisites
+
+- Python 3.11+
+- [Temporal CLI](https://docs.temporal.io/cli) (for a local dev server), e.g. `winget install Temporal.TemporalCLI` or `brew install temporal`
+- An OpenAI API key
+
+### 1. Install dependencies
+
+From the `research_bot` folder:
 ```bash
-uv run openai_agents/research_bot/run_worker.py
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-Then run the research workflow:
-```bash
-uv run openai_agents/research_bot/run_research_workflow.py
+### 2. Set your OpenAI API key
+
+Create `research_bot/.env`:
 ```
+OPENAI_API_KEY=sk-...
+```
+(or export `OPENAI_API_KEY` in the shell running the worker).
+
+### 3. Start the Temporal dev server (terminal 1)
+
+```bash
+temporal server start-dev
+```
+It listens on `localhost:7233`; the web UI is at http://localhost:8233.
+
+### 4. Start the worker (terminal 2)
+
+The scripts use package-relative imports, so run them as modules from the **parent** folder (`ai-agents-sample`), not from inside `research_bot`:
+```bash
+cd ..
+python -m research_bot.run_worker
+```
+
+### 5. Run the research workflow (terminal 3)
+
+```bash
+cd ..
+python -m research_bot.run_research_workflow
+```
+
+The research topic is hardcoded in `run_research_workflow.py`; edit it to research something else. The workflow ID is fixed (`research-workflow`), so wait for a running workflow to finish before starting another, or change the `id`.
 
 ## Suggested Improvements
 
