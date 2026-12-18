@@ -20,7 +20,7 @@ set_tracing_export_api_key(tracing_api_key)
 async def main():
     # Create client connected to server at the given address
     client = await Client.connect(
-        "localhost:7233",
+        os.environ.get("TEMPORAL_ADDRESS", "localhost:7233"),
         plugins=[
             OpenAIAgentsPlugin(
                 model_params=ModelActivityParameters(

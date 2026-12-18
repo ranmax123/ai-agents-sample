@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worker panel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071f1b);--ink:light-dark(#0c211d,#eef6ea);--mute:light-dark(#4d625d,#a9bfb8);--line:light-dark(#d5dfdb,#24453e);--soft:light-dark(#f1f6ee,#0d2d27);--deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bad:light-dark(#b3301c,#ff9a89);--good:light-dark(#00664f,#b6e08a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3,b.n{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08}
+h2{font-size:26px}ul{padding:0;list-style:none}code{font-size:14px;overflow-wrap:anywhere}a{color:inherit}
+.band{padding:clamp(24px,3.4vw,44px) max(16px,calc((100vw - 1240px)/2),3vw)}
+button,input{font:600 16px Inter,system-ui,sans-serif;min-height:44px;border-radius:6px;padding:0 14px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{background:var(--deep);color:#fff}
+.head{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:end}
+h1{font-size:clamp(32px,4vw,46px)}.head p{color:var(--lime);margin-top:6px}.head .src{font-size:14px;color:#cfe3d9;max-width:34em}
+#err{background:var(--coral);color:#2a0802;border-radius:6px;padding:10px 14px;margin-top:16px;font-weight:600}#err:empty{display:none}
+#w{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:22px 0 18px}
+.t{background:#0b5a4d;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.35;min-height:170px}
+.t h3{font-size:18px;display:flex;justify-content:space-between;gap:6px}.t h3 span{font:500 13px Inter,sans-serif;opacity:.85}
+.t .s{font-weight:600;font-size:15px}.t .d{flex:1;opacity:.9}.t .h{font-size:13px;opacity:.85}
+.t.idle{background:#063b33;color:#cfe3d9}.t.stuck{background:var(--coral);color:#2a0802}.t.dead{background:#fff;color:#a12613}.t.boot{background:transparent;border:1px dashed #ffffff80;color:#cfe3d9}
+.t .b{display:flex;gap:6px;flex-wrap:wrap}.t .b button{min-height:36px;padding:0 10px;font-size:14px;background:transparent;color:inherit;border:1px solid currentColor}
+.sl{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.sl i{height:5px;border-radius:3px;background:#ffffff2e}.sl i.on{background:var(--lime)}.stuck .sl i.on,.dead .sl i.on{background:currentColor}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}form+form{margin-top:10px}form input[type=url]{flex:1 1 280px;background:#063b33;color:#fff;border:1px solid #ffffff60}
+form input[type=text]{flex:0 1 170px;background:#063b33;color:#fff;border:1px solid #ffffff60}#topic{flex:1 1 360px}
+.fl{font-weight:600;color:var(--lime);flex:0 0 9.5em}#rgo{background:var(--lime);color:#0c211d;border:0}form label{font-weight:500;display:flex;gap:6px;align-items:center}
+form input[type=checkbox]{min-height:0;width:20px;height:20px}#go{background:var(--lime);color:#0c211d;border:0}
+#msg{margin-top:10px;font-weight:600;color:var(--lime);min-height:1.5em}#msg.bad{color:#ffb4a8}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:20px}
+.figs>div{border-top:3px solid var(--ink);padding-top:10px}.figs h3{font:600 16px Inter,sans-serif}.figs .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.figs b.n{font-size:36px;display:block}.figs small{color:var(--mute);font-size:13px;display:block}.hot b.n{color:var(--bad)}
+@media(max-width:700px){.figs{grid-template-columns:minmax(0,1fr)}}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:20px}
+.cols h3{font:600 16px Inter,sans-serif;border-top:3px solid var(--ink);padding-top:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cols b.n{font-size:36px}.cols .f h3{border-color:var(--coral)}
+li{border-bottom:1px solid var(--line);padding:9px 0;font-size:15px;line-height:1.4}li small{display:block;font-size:13px;color:var(--mute)}
+@media(max-width:860px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:440px){.cols{grid-template-columns:minmax(0,1fr)}}
+.feeds{background:var(--soft)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}.two ul{margin-top:12px}
+.two li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px}time{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}.bad{color:var(--bad);font-weight:600}.good{color:var(--good);font-weight:600}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.foot{color:var(--mute);font-size:14px}
+</style></head><body>
+<main>
+<section class="band top">
+ <div class="head"><div><h1>Worker panel</h1><p id="sum">Connecting…</p></div>
+ <p class="src">Live from Temporal (<span id="addr"></span>) and the supervisor. Nobody writes these statuses; the panel reads them every 2 seconds.</p></div>
+ <div id="err"></div>
+ <div id="w"></div>
+ <form id="f"><span class="fl">SEO worker</span><input type="url" id="url" required placeholder="https://example.com" value="https://example.com" aria-label="Page URL to audit">
+  <input type="text" id="mid" placeholder="Mission ID (optional)" aria-label="Mission ID">
+  <label><input type="checkbox" id="defect">Defective first draft</label><label><input type="checkbox" id="stall">Stall first attempt</label>
+  <button id="go">Start SEO audit</button></form>
+ <form id="rf"><span class="fl">Research worker</span><input type="text" id="topic" required placeholder="Shimla in January: weather, homestays, things to do" aria-label="Research topic">
+  <button id="rgo">Start research</button></form>
+ <p id="msg" role="status"></p>
+</section>
+<section class="band"><h2>Task queues</h2><div class="figs" id="figs"></div></section>
+<section class="band"><h2>Every mission, from started to delivered</h2>
+ <div class="cols"><div><h3>Running <b class="n" id="n0"></b></h3><ul id="q0"></ul></div><div><h3>Activities retrying <b class="n" id="n1"></b></h3><ul id="q1"></ul></div><div><h3>Completed <b class="n" id="n2"></b></h3><ul id="q2"></ul></div><div class="f"><h3>Failed, needs you <b class="n" id="n3"></b></h3><ul id="q3"></ul></div></div>
+</section>
+<section class="band feeds"><div class="two"><div><h2>Reports as they land</h2><ul id="res"></ul></div><div><h2>What the verifier decided</h2><ul id="ver"></ul></div></div></section>
+<section class="band foot"><p>Full event history for any mission: <a id="ui" href="#">Temporal UI</a>. Crash and freeze buttons act only on processes the supervisor started.</p></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sec=s=>s==null?'':s<60?`${Math.round(s)}s`:s<3600?`${Math.round(s/60)}m`:`${Math.round(s/3600)}h`;
+const short=s=>esc(s).length>140?esc(s).slice(0,140)+'…':esc(s);
+let S=null;
+const HB_LATE=90; // Temporal workers report to the worker list about every 60s
+function tiles(s){
+ const sup=s.supervisor.workers||[],tw=s.workers,used=new Set();
+ // Live busy count: activities currently started on each worker, from the missions' pending lists
+ // (the worker's own slot report reaches Temporal only about once a minute).
+ const busy={};s.missions.forEach(m=>(m.pending||[]).forEach(p=>{if(p.state===2&&p.worker)busy[p.worker]=(busy[p.worker]||0)+1}));
+ const rows=sup.map(w=>{const t=tw.find(x=>w.pids.includes(x.pid)&&x.status!=='shut down'&&x.alive!==false);if(t)used.add(t);return {sup:w,t}});
+ // Unsupervised workers (e.g. started by hand). A killed worker stays listed by Temporal with a stale
+ // heartbeat; show it as "No heartbeat" for a minute, then drop it (it has been replaced or is gone).
+ // A dead process on this machine (alive===false) is hidden at once: it was replaced or stopped.
+ tw.filter(t=>!used.has(t)&&t.status==='running'&&t.alive!==false&&t.heartbeat_ago<=180).forEach(t=>rows.push({sup:null,t}));
+ return rows.map(({sup,t})=>{
+  const name=sup?sup.name:t.identity.split('@')[0],q=(sup?sup.queue:t.queue).startsWith('seo')?'SEO':'Research';
+  let k,st,d='',h='';
+  if(sup&&sup.frozen){k='stuck';st='Frozen';d='Process suspended. Heartbeats stopped; its activities will time out and retry on another worker.'}
+  else if(sup&&sup.status==='restarting'){k='boot';st='Restarting';d=`Exited with code ${esc(sup.last_exit)}. Supervisor restarts it in ${sup.restart_in}s.`}
+  else if(!t){k='boot';st='Starting';d='Process is up, waiting for its first heartbeat to Temporal.'}
+  else if(t.heartbeat_ago>HB_LATE){k='dead';st='No heartbeat';d='Temporal has not heard from this worker for over 90s (workers report every 60s).'}
+  else if(busy[t.identity]){k='';st='Working';d=`${busy[t.identity]} of ${t.slots_used+t.slots_free} activity slots busy`}
+  else{k='idle';st='Ready for work';d='Polling its queue'}
+  if(t)h=`Last report to Temporal ${sec(t.heartbeat_ago)} ago · ${t.processed} done, ${t.failed} failed`;
+  if(sup)h+=`${h?' · ':''}${sup.restarts} restart${sup.restarts===1?'':'s'}`;
+  const n=t?t.slots_used+t.slots_free:0,b=t?busy[t.identity]||0:0,slots=n?`<div class="sl">${Array.from({length:Math.min(n,4)},(_,i)=>`<i class="${i<b?'on':''}"></i>`).join('')}</div>`:'';
+  const btn=sup&&sup.status==='running'?`<div class="b"><button data-a="crash" data-n="${esc(sup.name)}">Crash</button><button data-a="${sup.frozen?'resume':'freeze'}" data-n="${esc(sup.name)}">${sup.frozen?'Resume':'Freeze'}</button></div>`:'';
+  return `<div class="t ${k}"><h3>${esc(name)}<span>${q}</span></h3><div class="s">${st}</div><div class="d">${d}</div>${slots}<div class="h">${h}</div>${btn}</div>`}).join('')||'<p>No workers yet. Start the supervisor.</p>';
+}
+function draw(s){
+ S=s;$('addr').textContent=s.temporal;$('ui').href=s.temporal_ui;$('err').textContent=s.error?`Can't reach Temporal: ${s.error}`:'';
+ $('w').innerHTML=tiles(s);
+ const sup=s.supervisor.workers||[],tw=s.workers,ok=tw.filter(t=>t.status==='running'&&t.heartbeat_ago<=HB_LATE).length;
+ const run=s.missions.filter(m=>m.status==='running'),fail=s.missions.filter(m=>m.status==='failed'||m.status==='timed_out'),done=s.missions.filter(m=>m.status==='completed');
+ $('sum').textContent=`${ok} workers heartbeating, ${sup.filter(w=>w.frozen).length} frozen, ${sup.filter(w=>w.status==='restarting').length} restarting · ${run.length} missions running · supervisor ${s.supervisor.running?'on':'off'}`;
+ $('figs').innerHTML=s.queues.map(q=>`<div><h3>${esc(q.queue)}</h3><div class="row">
+  <div class="${q.activity.backlog+q.workflow.backlog>0?'hot':''}"><b class="n">${q.activity.backlog+q.workflow.backlog}</b><small>tasks waiting</small></div>
+  <div class="${Math.max(q.activity.backlog_age,q.workflow.backlog_age)>10?'hot':''}"><b class="n">${sec(Math.max(q.activity.backlog_age,q.workflow.backlog_age))||'0s'}</b><small>oldest waiting</small></div>
+  <div><b class="n">${new Set([...q.activity.pollers,...q.workflow.pollers].map(p=>p.identity)).size}</b><small>pollers</small></div></div></div>`).join('');
+ const pend=run.flatMap(m=>(m.pending||[]).filter(p=>p.attempt>1||p.last_failure).map(p=>({m,p})));
+ const L=[[run.length,run.slice(0,6).map(m=>{const l=m.live||{},p=(m.pending||[])[0];return `<li>${esc(m.id)}<small>${m.topic?esc(m.topic)+', ':''}${esc(l.phase||(m.type==='ResearchWorkflow'?'researching':m.type))}${l.round?`, round ${l.round} of ${l.max_rounds}`:''}, ${sec(m.started_ago)}${p?` · ${esc(p.activity)} on ${esc((p.worker||'not started').split('@')[0])}${p.heartbeat_ago==null?'':`, heartbeat ${sec(p.heartbeat_ago)} ago`}`:''}</small></li>`})],
+  [pend.length,pend.slice(0,6).map(({m,p})=>`<li>${esc(p.activity)} · ${esc(m.id)}<small>Attempt ${p.attempt}${p.last_failure?`, after: ${short(p.last_failure)}`:''}${p.next_try_in>0?` · next try in ${sec(p.next_try_in)}`:''}</small></li>`)],
+  [done.length,done.slice(0,6).map(m=>`<li>${esc(m.id)}<small>${esc(m.type)}, ${sec(m.duration)}, finished ${sec(m.closed_ago)} ago</small></li>`)],
+  [fail.length,fail.slice(0,6).map(m=>`<li>${esc(m.id)}<small>${short(m.failure||m.status)}</small></li>`)]];
+ L.forEach(([c,l],i)=>{$('n'+i).textContent=c;$('q'+i).innerHTML=l.join('')||'<li><small>None</small></li>'});
+ const reps=[...s.deliveries.map(d=>({ago:d.ago,h:`<div>SEO · ${esc(d.mission_id)}: score ${esc(d.score)}/100<small>${esc(d.url)} · ${esc(d.rounds)} round(s) · verified by ${esc(d.verified_by)}</small></div>`})),
+  ...done.filter(m=>m.type==='ResearchWorkflow').map(m=>({ago:m.closed_ago,h:`<div>Research · ${esc(m.topic||m.id)}<small>${sec(m.duration)} · <a href="/api/research/${encodeURIComponent(m.id)}" target="_blank" rel="noopener">open report</a></small></div>`}))]
+  .sort((a,b)=>a.ago-b.ago).slice(0,10);
+ $('res').innerHTML=reps.map(r=>`<li><time>${sec(r.ago)} ago</time>${r.h}</li>`).join('')||'<li><small>Nothing delivered yet</small></li>';
+ $('ver').innerHTML=s.verdicts.map(v=>`<li><time>${sec(v.ago)} ago</time><div class="${v.accepted?'good':'bad'}">${esc(v.mission)} round ${esc(v.round)}: ${v.accepted?'accepted':'rejected'} by ${esc(v.by)}${v.problems.length?`<small>${v.problems.map(short).join(' · ')}</small>`:''}</div></li>`).join('')||'<li><small>No verdicts yet</small></li>';
+}
+async function poll(){try{const r=await fetch('/api/state');draw(await r.json())}catch(e){$('err').textContent='Panel server not reachable: '+e.message}}
+$('w').onclick=async e=>{const b=e.target.closest('button');if(!b)return;b.disabled=true;const r=await fetch(`/api/workers/${encodeURIComponent(b.dataset.n)}/${b.dataset.a}`,{method:'POST'});const j=await r.json();$('msg').className=r.ok?'':'bad';$('msg').textContent=r.ok?`${j.action} sent to ${j.worker} (pid ${j.pid})`:j.detail;poll()};
+$('f').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/missions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:$('url').value,mission_id:$('mid').value||null,defect:$('defect').checked,stall:$('stall').checked})});const j=await r.json();$('msg').className=r.ok?'':'bad';$('msg').textContent=r.ok?`Started ${j.started}`:j.detail;poll()};
+$('rf').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:$('topic').value})});const j=await r.json();$('msg').className=r.ok?'':'bad';$('msg').textContent=r.ok?`Started ${j.started} on the research worker. It takes a few minutes.`:j.detail;if(r.ok)$('topic').value='';poll()};
+poll();setInterval(poll,2000);
+}</script></body></html>
