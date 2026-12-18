@@ -24,6 +24,6 @@ def new_planner_agent():
     return Agent(
         name="PlannerAgent",
         instructions=PROMPT,
-        model="gpt-5-mini",
+        model="gpt-5.4-mini",
         output_type=WebSearchPlan,
     )
